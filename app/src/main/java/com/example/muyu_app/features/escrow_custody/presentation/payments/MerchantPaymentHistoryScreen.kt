@@ -75,6 +75,11 @@ private data class MerchantRelease(
     val dateLabel: String,
 )
 
+internal fun merchantFundedPlots(plots: List<Plot>, email: String): List<Plot> = plots
+    .filter { plot ->
+        plot.fundedByEmail.equals(email, ignoreCase = true) && plot.status == "funded"
+    }
+
 private fun Plot.toReleases(): List<MerchantRelease> {
     val total = amount.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: return emptyList()
     val steps = PlotFinance.disbursement(total)
@@ -98,6 +103,7 @@ fun MerchantPaymentHistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     val container = LocalAppContainer.current
+    var fundedPlots by remember { mutableStateOf<List<Plot>>(emptyList()) }
     var releases by remember { mutableStateOf<List<MerchantRelease>>(emptyList()) }
     val lifecycleState = LocalLifecycleOwner.current.lifecycle.currentStateAsState()
 
@@ -105,16 +111,16 @@ fun MerchantPaymentHistoryScreen(
         if (!lifecycleState.value.isAtLeast(Lifecycle.State.RESUMED)) return@LaunchedEffect
         val email = container.backendStore.currentUser?.email.orEmpty()
         if (email.isBlank()) {
+            fundedPlots = emptyList()
             releases = emptyList()
             return@LaunchedEffect
         }
         container.getPlotsUseCase().onSuccess { all ->
-            releases = all
-                .filter { it.fundedByEmail.equals(email, ignoreCase = true) && it.status == "funded" }
+            fundedPlots = merchantFundedPlots(all, email)
                 .map { plot ->
                     container.backendStore.ensureMilestones(plot.id)?.let { container.backendStore.toDomain(it) } ?: plot
                 }
-                .flatMap { it.toReleases() }
+            releases = fundedPlots.flatMap { it.toReleases() }
         }
     }
 
@@ -168,7 +174,7 @@ fun MerchantPaymentHistoryScreen(
 
                 Spacer(modifier = Modifier.height(20.dp))
 
-                if (releases.isEmpty()) {
+                if (fundedPlots.isEmpty()) {
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -189,6 +195,24 @@ fun MerchantPaymentHistoryScreen(
                             textAlign = TextAlign.Center,
                         )
                     }
+                }
+
+                fundedPlots.forEach { plot ->
+                    MerchantPaymentCard(
+                        title = stringResource(R.string.merchant_funding_deposit_title, plot.name),
+                        subtitle = listOf(
+                            plot.ownerName,
+                            stringResource(R.string.merchant_funding_held_body),
+                        ).filter { it.isNotBlank() }.joinToString(" · "),
+                        paymentMethod = stringResource(R.string.merchant_card),
+                        amount = PlotFinance.formatAmount(
+                            plot.amount.replace(Regex("[^0-9.]"), "").toDoubleOrNull() ?: 0.0,
+                        ),
+                        status = stringResource(R.string.merchant_funding_held),
+                        iconAsset = "merchant/cash.svg",
+                        onClick = null,
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
                 }
 
                 releases.forEach { release ->
@@ -230,7 +254,7 @@ private fun MerchantPaymentCard(
     status: String,
     @DrawableRes imageRes: Int? = null,
     iconAsset: String = "merchant/cash.svg",
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Box(
@@ -239,7 +263,7 @@ private fun MerchantPaymentCard(
             .clip(CardShape)
             .background(Color.White)
             .border(1.dp, MuyuForest.copy(alpha = 0.5f), CardShape)
-            .clickable { onClick() }
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(16.dp),
     ) {
         Row(
