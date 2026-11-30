@@ -632,6 +632,9 @@
     <string name="payment_back_history">Back to payment history</string>
     <string name="merchant_payments_total_released">TOTAL RELEASED IN 2026</string>
     <string name="merchant_pay_released">Released</string>
+    <string name="merchant_funding_deposit_title">%1$s — Funding</string>
+    <string name="merchant_funding_held">In escrow</string>
+    <string name="merchant_funding_held_body">Funds held until milestones are approved</string>
     <string name="merchant_notifications_title">Notifications</string>
     <string name="merchant_alert_payment_review">Payment review</string>
     <string name="merchant_alert_payment_body">%1$s sent %2$s evidence. Review it to release %3$s.</string>

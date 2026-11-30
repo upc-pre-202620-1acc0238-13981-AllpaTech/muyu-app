@@ -632,6 +632,9 @@
     <string name="payment_back_history">Volver al historial de pagos</string>
     <string name="merchant_payments_total_released">TOTAL LIBERADO EN 2026</string>
     <string name="merchant_pay_released">Liberado</string>
+    <string name="merchant_funding_deposit_title">%1$s — Financiamiento</string>
+    <string name="merchant_funding_held">En custodia</string>
+    <string name="merchant_funding_held_body">Fondos retenidos hasta aprobar hitos</string>
     <string name="merchant_notifications_title">Notificaciones</string>
     <string name="merchant_alert_payment_review">Revisión de pago</string>
     <string name="merchant_alert_payment_body">%1$s envió evidencia de %2$s. Revísala para liberar %3$s.</string>
