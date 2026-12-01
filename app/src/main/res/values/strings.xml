@@ -470,7 +470,7 @@
     <string name="add_card_data_title">Card details</string>
     <string name="add_card_number">Card number</string>
     <string name="add_card_number_hint">0000  0000  0000  0000</string>
-    <string name="add_card_number_error">Enter a valid Visa or Mastercard number</string>
+    <string name="add_card_number_error">Enter 16 digits beginning with a Visa or Mastercard prefix</string>
     <string name="add_card_holder">Cardholder name</string>
     <string name="add_card_holder_hint">As shown on the card</string>
     <string name="add_card_holder_error">Enter at least 3 characters for the cardholder name</string>
@@ -484,8 +484,6 @@
     <string name="add_card_credit">Credit</string>
     <string name="add_card_primary">Save as primary card</string>
     <string name="add_card_security">Demo only: do not enter a real card. The app stores only the brand and last 4 digits.</string>
-    <string name="add_card_use_demo">Use test card</string>
-    <string name="add_card_demo_holder">TEST USER</string>
     <string name="add_card_save">Save card</string>
     <string name="add_card_unknown_brand">Unrecognized card brand</string>
     <string name="yape_edit_title">Edit Yape</string>

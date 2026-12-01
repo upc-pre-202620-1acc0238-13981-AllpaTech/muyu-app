@@ -69,12 +69,13 @@ fun AddBankCardScreen(
     val cardType = BankCardType.valueOf(cardTypeName)
     val brand = detectCardBrand(cardNumber)
     val digits = cardNumber.filter(Char::isDigit)
-    val numberValid = passesLuhnCheck(digits) && brand != BankCardBrand.Unknown
+    // Muyu usa un flujo académico simulado: se valida el formato y la marca,
+    // pero no se exige una tarjeta bancaria real ni un número que pase Luhn.
+    val numberValid = digits.length == 16 && brand != BankCardBrand.Unknown
     val expirationValid = validExpiration(expiration)
     val holderValid = holderName.trim().length >= 3
     val cvvValid = cvv.length == 3
     val canSave = numberValid && expirationValid && holderValid && cvvValid
-    val demoHolderName = stringResource(R.string.add_card_demo_holder)
 
     Column(
         modifier = modifier
@@ -269,30 +270,6 @@ fun AddBankCardScreen(
                 )
             }
 
-            Spacer(Modifier.height(12.dp))
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(AddCardShape)
-                    .border(1.dp, AddCardGreen, AddCardShape)
-                    .clickable {
-                        cardNumber = formatCardNumberInput("4111111111111111")
-                        holderName = demoHolderName
-                        expiration = demoCardExpiration()
-                        cvv = "123"
-                        showValidationErrors = false
-                    },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = stringResource(R.string.add_card_use_demo),
-                    fontFamily = UrbanistBold,
-                    fontWeight = FontWeight.Bold,
-                    color = AddCardGreen,
-                )
-            }
-
             Spacer(Modifier.height(24.dp))
             Box(
                 modifier = Modifier
@@ -395,9 +372,4 @@ private fun validExpiration(value: String): Boolean {
     if (month !in 1..12) return false
     val now = YearMonth.now()
     return YearMonth.of(2000 + year, month) >= now
-}
-
-private fun demoCardExpiration(): String {
-    val expiration = YearMonth.now().plusYears(2)
-    return "%02d/%02d".format(expiration.monthValue, expiration.year % 100)
 }

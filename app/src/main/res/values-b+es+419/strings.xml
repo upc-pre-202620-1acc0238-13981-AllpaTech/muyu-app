@@ -470,7 +470,7 @@
     <string name="add_card_data_title">Datos de la tarjeta</string>
     <string name="add_card_number">Número de tarjeta</string>
     <string name="add_card_number_hint">0000  0000  0000  0000</string>
-    <string name="add_card_number_error">Ingresa un número Visa o Mastercard válido</string>
+    <string name="add_card_number_error">Ingresa 16 dígitos que comiencen como Visa o Mastercard</string>
     <string name="add_card_holder">Nombre del titular</string>
     <string name="add_card_holder_hint">Como aparece en la tarjeta</string>
     <string name="add_card_holder_error">Ingresa al menos 3 caracteres para el nombre del titular</string>
@@ -484,8 +484,6 @@
     <string name="add_card_credit">Crédito</string>
     <string name="add_card_primary">Guardar como tarjeta principal</string>
     <string name="add_card_security">Solo demostración: no ingreses una tarjeta real. La app guarda únicamente la marca y los últimos 4 dígitos.</string>
-    <string name="add_card_use_demo">Usar tarjeta de prueba</string>
-    <string name="add_card_demo_holder">USUARIO DE PRUEBA</string>
     <string name="add_card_save">Guardar tarjeta</string>
     <string name="add_card_unknown_brand">Marca de tarjeta no reconocida</string>
     <string name="yape_edit_title">Editar Yape</string>
