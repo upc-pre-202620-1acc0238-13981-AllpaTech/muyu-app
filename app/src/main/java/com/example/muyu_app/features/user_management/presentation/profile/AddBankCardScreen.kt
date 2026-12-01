@@ -65,6 +65,7 @@ fun AddBankCardScreen(
     var cvv by rememberSaveable { mutableStateOf("") }
     var cardTypeName by rememberSaveable { mutableStateOf(BankCardType.Debit.name) }
     var isPrimary by rememberSaveable { mutableStateOf(true) }
+    var showValidationErrors by rememberSaveable { mutableStateOf(false) }
     val cardType = BankCardType.valueOf(cardTypeName)
     val brand = detectCardBrand(cardNumber)
     val digits = cardNumber.filter(Char::isDigit)
@@ -73,6 +74,7 @@ fun AddBankCardScreen(
     val holderValid = holderName.trim().length >= 3
     val cvvValid = cvv.length == 3
     val canSave = numberValid && expirationValid && holderValid && cvvValid
+    val demoHolderName = stringResource(R.string.add_card_demo_holder)
 
     Column(
         modifier = modifier
@@ -127,8 +129,8 @@ fun AddBankCardScreen(
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
-                isError = digits.length == 16 && !numberValid,
-                supportingText = if (digits.length == 16 && !numberValid) {
+                isError = (showValidationErrors || digits.length == 16) && !numberValid,
+                supportingText = if ((showValidationErrors || digits.length == 16) && !numberValid) {
                     { Text(stringResource(R.string.add_card_number_error)) }
                 } else {
                     null
@@ -145,6 +147,12 @@ fun AddBankCardScreen(
                 modifier = Modifier.fillMaxWidth(),
                 placeholder = { Text(stringResource(R.string.add_card_holder_hint)) },
                 singleLine = true,
+                isError = showValidationErrors && !holderValid,
+                supportingText = if (showValidationErrors && !holderValid) {
+                    { Text(stringResource(R.string.add_card_holder_error)) }
+                } else {
+                    null
+                },
                 shape = AddCardShape,
                 colors = addCardFieldColors(),
             )
@@ -163,7 +171,12 @@ fun AddBankCardScreen(
                         placeholder = { Text(stringResource(R.string.add_card_expiration_hint)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         singleLine = true,
-                        isError = expiration.length == 5 && !expirationValid,
+                        isError = (showValidationErrors || expiration.length == 5) && !expirationValid,
+                        supportingText = if ((showValidationErrors || expiration.length == 5) && !expirationValid) {
+                            { Text(stringResource(R.string.add_card_expiration_error)) }
+                        } else {
+                            null
+                        },
                         shape = AddCardShape,
                         colors = addCardFieldColors(),
                     )
@@ -177,6 +190,12 @@ fun AddBankCardScreen(
                         placeholder = { Text("•••") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
                         singleLine = true,
+                        isError = showValidationErrors && !cvvValid,
+                        supportingText = if (showValidationErrors && !cvvValid) {
+                            { Text(stringResource(R.string.add_card_cvv_error)) }
+                        } else {
+                            null
+                        },
                         shape = AddCardShape,
                         colors = addCardFieldColors(),
                     )
@@ -250,6 +269,30 @@ fun AddBankCardScreen(
                 )
             }
 
+            Spacer(Modifier.height(12.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .clip(AddCardShape)
+                    .border(1.dp, AddCardGreen, AddCardShape)
+                    .clickable {
+                        cardNumber = formatCardNumberInput("4111111111111111")
+                        holderName = demoHolderName
+                        expiration = demoCardExpiration()
+                        cvv = "123"
+                        showValidationErrors = false
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = stringResource(R.string.add_card_use_demo),
+                    fontFamily = UrbanistBold,
+                    fontWeight = FontWeight.Bold,
+                    color = AddCardGreen,
+                )
+            }
+
             Spacer(Modifier.height(24.dp))
             Box(
                 modifier = Modifier
@@ -257,17 +300,21 @@ fun AddBankCardScreen(
                     .height(56.dp)
                     .clip(AddCardShape)
                     .background(if (canSave) MuyuOlive else Color(0xFFB8C7B9))
-                    .clickable(enabled = canSave) {
-                        onSave(
-                            SavedBankCard(
-                                lastFour = digits.takeLast(4),
-                                holderName = holderName.trim(),
-                                expiration = expiration,
-                                type = cardType,
-                                brand = brand,
-                                isPrimary = isPrimary,
-                            ),
-                        )
+                    .clickable {
+                        if (canSave) {
+                            onSave(
+                                SavedBankCard(
+                                    lastFour = digits.takeLast(4),
+                                    holderName = holderName.trim(),
+                                    expiration = expiration,
+                                    type = cardType,
+                                    brand = brand,
+                                    isPrimary = isPrimary,
+                                ),
+                            )
+                        } else {
+                            showValidationErrors = true
+                        }
                     },
                 contentAlignment = Alignment.Center,
             ) {
@@ -348,4 +395,9 @@ private fun validExpiration(value: String): Boolean {
     if (month !in 1..12) return false
     val now = YearMonth.now()
     return YearMonth.of(2000 + year, month) >= now
+}
+
+private fun demoCardExpiration(): String {
+    val expiration = YearMonth.now().plusYears(2)
+    return "%02d/%02d".format(expiration.monthValue, expiration.year % 100)
 }
